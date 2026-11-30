@@ -1,5 +1,19 @@
 # Release process
 
+The 0.11.0 preparation requested on 2026-11-29 pins the exact untagged core
+candidate `602501cbcc83127486588fc50f1b2f9302d90039` (tree
+`e58351d7c6aec1404673fbf63560fe4ebc1b107d`), the merge commit of core #388. C ABI
+is 1.18, as synchronized from core `d481fdf`; the FFI header and module map are
+unchanged since then, and the adapters gain the `routeOnly` migration of
+imported and saved profiles. Both projects carry version 0.11.0. The
+[core preparation record](https://github.com/aimalygin/xray-rust/blob/602501cbcc83127486588fc50f1b2f9302d90039/docs/v0110-release.md)
+tracks scope and remaining qualification. Publication needs a successful core
+`v011-release-evidence.yml` run on that exact commit and tree, then the
+annotated `v0.11.0` core tag; switch `release/core.env` to that tag without
+changing the commit or tree. If the core candidate becomes a new commit, only
+the pin and its digests move here. Keep the Apple artifact lock and SwiftPM
+checksum unprepared until then.
+
 The 0.10.1 release requested on 2026-11-16 pins core `v0.10.1` (tag object
 `dce2ba1b35824225089c4f4b53c73cf629c1e875`), commit
 `3cef7c42c2fd296afd27ab0b6435c632842e1a26` (tree

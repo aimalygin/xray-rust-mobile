@@ -2,18 +2,19 @@
 
 ## Unreleased
 
-Development source synchronization; the next release version has not been chosen.
+## 0.11.0 - 2026-11-30
 
-- Pin core `d481fdfa61afad8663d67e0abdcf80b3e060bfe3`, main after
-  [core #382](https://github.com/aimalygin/xray-rust/pull/382) and
-  [core #384](https://github.com/aimalygin/xray-rust/pull/384), in commit
-  mode with its exact tree and Cargo.lock digest. Synchronize the canonical
-  Apple/Android sources and tests, the FFI header and the module map; C ABI
-  is 1.18 and the core still reports 0.10.1. This source synchronization
-  publishes no binaries: the version fields stay at 0.10.1, the Apple
-  artifact lock is unprepared, and source builds and CI use a freshly built
-  XCFramework. The installation examples stay on 0.10.1, whose binaries do
-  not provide ABI 1.18.
+Release candidate preparation for the core's 0.11.0 release. Nothing is
+published yet; the core candidate is pinned by commit until its release
+evidence and annotated `v0.11.0` tag exist.
+
+- Pin the exact 0.11.0 core candidate in commit mode: commit
+  `602501cbcc83127486588fc50f1b2f9302d90039`, tree
+  `e58351d7c6aec1404673fbf63560fe4ebc1b107d`, with its Cargo.lock digest.
+  Synchronize the canonical Apple/Android sources and tests; the FFI header
+  and the module map are those of core `d481fdf`, so C ABI is 1.18, and the
+  core reports 0.11.0. See the
+  [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/602501cbcc83127486588fc50f1b2f9302d90039/docs/v0110-release.md).
 - ABI 1.18: Swift `XrayCore` initializers and Kotlin `XrayCore.create` take an
   optional `runtimeWorkerThreads`, from 1 to 64, which sets the core's Tokio
   worker count before the configuration loads. They check
@@ -35,10 +36,27 @@ Development source synchronization; the next release version has not been chosen
   name Xray-core's `localhost` or `fakedns`, and Android accepts up to 32
   entries, where it stopped at eight. A profile whose only servers are
   `localhost` is refused, since no name would resolve inside the tunnel.
+- `XrayVlessURLImporter` (Swift) and `XrayVlessUrlImporter` (Kotlin) set
+  `routeOnly` on the TUN inbound's sniffing of the profiles they build, since
+  the core's TUN now sniffs TCP flows to real addresses too. Without it an
+  imported profile would dial such a flow by the name it sends, so a flow to
+  the local network would miss the private-address rule. Profiles they saved
+  before 0.11.0 get the same `routeOnly` at every start:
+  `XrayPacketTunnelProvider` adds it to the configuration it reads from the
+  keychain and `XrayVpnService` to the one `startXrayTunnel` takes, so they
+  keep 0.10's behaviour. Only the importers' exact sniffing on a `tun-in`
+  inbound is changed; a configuration that sets `routeOnly` itself is left
+  as it is. Hosts with their own saved profiles can apply the step with
+  `XrayVlessURLImporter.configJSONAddingRouteOnlyToImportedSniffing(_:)`,
+  `XrayClientProfile.addingRouteOnlyToImportedSniffingIfNeeded()` and
+  `XrayVlessUrlImporter.configJsonAddingRouteOnlyToImportedSniffing`.
 - From the core: the TUN loop no longer wakes every second, so an idle VPN
   sleeps between packets (on an iPhone 17 Pro Max with one outbound, 101
   wake-ups a minute became 13); a quiet TCP flow gives back its send buffer;
-  a WireGuard device with no flow for five minutes closes. Configurations
+  a WireGuard device with no flow for five minutes closes. TUN sniffs a TCP
+  flow to an IP address for `http` and `tls`, as Xray-core does, and the
+  sniffers wait at most 200 ms for the first bytes; a core started with fake
+  IP adopts the mappings the core stopped before it left. Configurations
   gain FakeDNS, `localhost` as a DNS server, up to 32 `dns.servers`, RAW
   `http` header obfuscation, `sockopt.domainStrategy` on proxy outbounds,
   SRV and TXT `addressPortStrategy` on phones and larger geosite budgets;
@@ -46,7 +64,7 @@ Development source synchronization; the next release version has not been chosen
   with warnings. A base64 JSON `vmess://` link without TLS imports when it
   carries `sni`, `alpn` or `fp`. A DNS answer with a name over 255 octets is
   dropped. See the
-  [core changelog](https://github.com/aimalygin/xray-rust/blob/d481fdfa61afad8663d67e0abdcf80b3e060bfe3/CHANGELOG.md#unreleased).
+  [core changelog](https://github.com/aimalygin/xray-rust/blob/602501cbcc83127486588fc50f1b2f9302d90039/CHANGELOG.md#0110---2026-11-29).
 
 ## 0.10.1 - 2026-11-16
 
