@@ -3,7 +3,7 @@
 import Foundation
 import PackageDescription
 
-let releaseVersion = "0.10.1"
+let releaseVersion = "0.11.0"
 let releaseChecksum = "0000000000000000000000000000000000000000000000000000000000000000"
 let localXCFrameworkPath = "Artifacts/XrayRust.xcframework"
 let packageDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
