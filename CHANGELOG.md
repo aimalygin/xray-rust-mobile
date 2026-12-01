@@ -4,18 +4,18 @@
 
 ## 0.11.0 - 2026-11-30
 
-Release candidate preparation for the core's 0.11.0 release. Nothing is
-published yet; the core candidate is pinned by commit until its release
-evidence and annotated `v0.11.0` tag exist.
+The core's 0.11.0 release: C ABI 1.18, TUN TCP sniffing and the TUN loop
+that sleeps between packets. Artifact availability is recorded in
+[GitHub Releases](https://github.com/aimalygin/xray-rust-mobile/releases/tag/v0.11.0).
 
-- Pin the exact 0.11.0 core candidate in commit mode: commit
+- Pin the exact 0.11.0 core: annotated tag `v0.11.0`, commit
   `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb`, tree
   `5fe9cb7f17b93ada2caaea4a497fc09f1b98d35b`, with its Cargo.lock digest.
   Synchronize the canonical Apple/Android sources and tests; the module map
   is that of core `d481fdf`, so C ABI is 1.18, and the core reports 0.11.0.
   The FFI header differs from `d481fdf` only in a comment (the Hysteria2 UDP
   default), so its pinned digest moves. See the
-  [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/docs/v0110-release.md).
+  [core 0.11.0 release record](https://github.com/aimalygin/xray-rust/blob/409929086deec2b07d7dc6892c263e1cd5fe43ae/docs/v0110-release.md).
 - ABI 1.18: Swift `XrayCore` initializers and Kotlin `XrayCore.create` take an
   optional `runtimeWorkerThreads`, from 1 to 64, which sets the core's Tokio
   worker count before the configuration loads. They check
@@ -70,7 +70,22 @@ evidence and annotated `v0.11.0` tag exist.
   with warnings. A base64 JSON `vmess://` link without TLS imports when it
   carries `sni`, `alpn` or `fp`. A DNS answer with a name over 255 octets is
   dropped. See the
-  [core changelog](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/CHANGELOG.md#0110---2026-11-29).
+  [core changelog](https://github.com/aimalygin/xray-rust/blob/v0.11.0/CHANGELOG.md#0110---2026-11-29).
+- Record the explicit 0.11.0 release decision of 2026-12-01. Every device run of
+  both phones was made on this core, nothing carried over: the full transition
+  set for VLESS+REALITY, Hysteria2 and WireGuard (WireGuard also restarting
+  after seven idle minutes), TUN sniffing, one smoke pass of everything 0.10.x
+  shipped, and Android lock/wake for the first time. The accepted limitations
+  are untested Android Wi-Fi/cellular transitions, a 200 ms wait before a TUN
+  TCP flow to a server that speaks first is dialed, WireGuard handshake
+  timestamps 27 s ahead of wireguard-go's (a wireguard-go client taking over the
+  same key is refused for about 27 s), a WireGuard tunnel stop that leaves the
+  server's TCP flows open until its own timeout, and four limitations of 0.10.1
+  that 0.11.0 does not change: MASQUE's UDP datagram size limit and slow
+  one-flow download, an mKCP server learning late of a cancelled flow, and a
+  handshake failure against a server that picks a cipher suite rustls does not
+  implement. Failed attempts and original identities remain in the [core
+  evidence](https://github.com/aimalygin/xray-rust/blob/409929086deec2b07d7dc6892c263e1cd5fe43ae/docs/releases/v0.11.0-owner-decisions.json).
 
 ## 0.10.1 - 2026-11-16
 

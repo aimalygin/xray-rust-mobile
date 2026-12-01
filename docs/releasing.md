@@ -1,20 +1,23 @@
 # Release process
 
-The 0.11.0 preparation requested on 2026-11-29 pins the exact untagged core
-candidate `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` (tree
-`5fe9cb7f17b93ada2caaea4a497fc09f1b98d35b`), the merge commit of core #394. It
-replaces the first candidate `602501c` (core #388) with the Hysteria2 UDP session
-fix. C ABI is 1.18, as synchronized from core `d481fdf`; the module map is
-unchanged since then and the FFI header gains only a comment. The adapters gain
-the `routeOnly` migration of imported and saved profiles and a Hysteria2 UDP
-default of 128 sessions. Both projects carry version 0.11.0. The
-[core preparation record](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/docs/v0110-release.md)
-tracks scope and remaining qualification. Publication needs a successful core
-`v011-release-evidence.yml` run on that exact commit and tree, then the
-annotated `v0.11.0` core tag; switch `release/core.env` to that tag without
-changing the commit or tree. If the core candidate becomes a new commit, only
-the pin and its digests move here. Keep the Apple artifact lock and SwiftPM
-checksum unprepared until then.
+The 0.11.0 release requested on 2026-11-29 pins core `v0.11.0` (tag object
+`e7fbccaf8de6dd52d98b31e5f96f73de1f8d26f3`), commit `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` (tree
+`5fe9cb7f17b93ada2caaea4a497fc09f1b98d35b`), the merge commit of core #394. C
+ABI is 1.18, as synchronized from core `d481fdf`; the module map is unchanged
+since then and the FFI header gains only a comment. Both projects carry version
+0.11.0. The candidate passed [full
+CI](https://github.com/aimalygin/xray-rust/actions/runs/46578551614), and its
+exact-candidate archive (SHA-256
+`ad11b810422ea46659fc9800d1e40ad0d9842d31d51e3b15356291c79ed7bf09`) passed [the
+evidence
+workflow](https://github.com/aimalygin/xray-rust/actions/runs/46708774210). The
+owner explicitly authorized publication with the documented limitations on
+2026-12-01; see the [0.11.0
+decision](https://github.com/aimalygin/xray-rust/blob/409929086deec2b07d7dc6892c263e1cd5fe43ae/docs/releases/v0.11.0-owner-decisions.json).
+Every device run was made on this candidate. The first candidate, `602501c`
+(core #388), was superseded before its tag by the Hysteria2 UDP session fix.
+Canonical artifact provenance, checksums and published-consumer checks remain
+required.
 
 The 0.10.1 release requested on 2026-11-16 pins core `v0.10.1` (tag object
 `dce2ba1b35824225089c4f4b53c73cf629c1e875`), commit
