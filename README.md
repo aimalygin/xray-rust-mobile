@@ -9,37 +9,29 @@ wraps this SDK so shared Android and iOS code can import proxy links, control
 the VPN tunnel and observe its state. Build the KMP library from tag `v0.10.1`
 using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.10.1#use-it-in-your-project).
 
-SDK **0.10.1** pins core [`v0.10.1`](https://github.com/aimalygin/xray-rust/releases/tag/v0.10.1)
-(C ABI 1.17, unchanged from 0.10.0): the core's QUIC and TLS security fixes,
-full uTLS cipher suite lists, a longer Hysteria connect attempt and the other
-changes listed in [the changelog](CHANGELOG.md#0101---2026-11-16), with no SDK
-API change. The protocols 0.9.0 shipped remain supported; legacy VMess remains
-excluded. See [GitHub Releases](https://github.com/aimalygin/xray-rust-mobile/releases)
-for downloadable artifacts and publication status. The
-[core 0.10.1 evidence and limitations](https://github.com/aimalygin/xray-rust/releases/tag/v0.10.1)
-record what the owner accepted for this release: peak memory above 110% of
-0.9.0's for nine protocols, at most 16 TCP flows per MASQUE or WireGuard tunnel,
-MASQUE's UDP datagram size limit and slow one-flow download, an mKCP server
-learning late of a cancelled flow, a failed or slow first exchange after an
-iPhone tunnel start on the LAN test bed, MASQUE's iPhone RSS growth above
-0.9.0's bound, a handshake failure against a server that picks a cipher suite
-rustls does not implement, untested Android network/lock transitions, and three
-device runs carried over from 0.10.0's build. For source development, build the
-native artifacts locally before resolving the Swift package.
-
-The `main` branch prepares SDK **0.11.0** against the exact core candidate
-[`fbe58be`](https://github.com/aimalygin/xray-rust/commit/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb):
-C ABI 1.18 (a host-chosen runtime worker count, also through a
-`runtimeWorkerThreads()` override of both VPN integrations), the tunnel
-provider's `activeCore` and `handleCustomAppMessage(_:core:)`, TUN TCP
-sniffing with `routeOnly` for imported and saved profiles, a Hysteria2 UDP
-default of 128 sessions, and the core's
-other 0.11.0 changes listed in [the changelog](CHANGELOG.md#0110---2026-11-30).
-The [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/docs/v0110-release.md)
-tracks its scope and qualification. Nothing is published yet: the commit pin
-and unprepared artifact locks block publication until the core's v0.11 release
-evidence and annotated `v0.11.0` tag exist. Use the installation examples below
-for the published 0.10.1 packages.
+SDK **0.11.0** pins core
+[`v0.11.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.11.0) (C ABI
+1.18): a host-chosen runtime worker count, also through a
+`runtimeWorkerThreads()` override of both VPN integrations, the tunnel
+provider's `activeCore` and `handleCustomAppMessage(_:core:)`, TUN TCP sniffing
+with `routeOnly` for imported and saved profiles, a Hysteria2 UDP default of 128
+sessions, and the core's other 0.11.0 changes listed in [the
+changelog](CHANGELOG.md#0110---2026-11-30). The protocols 0.9.0 shipped remain
+supported; legacy VMess remains excluded. See [GitHub
+Releases](https://github.com/aimalygin/xray-rust-mobile/releases) for
+downloadable artifacts and publication status; until the 0.11.0 packages are
+published, the installation examples below use 0.10.1. The [core 0.11.0 evidence
+and limitations](https://github.com/aimalygin/xray-rust/releases/tag/v0.11.0)
+record what the owner accepted for this release: untested Android Wi-Fi/cellular
+transitions, a 200 ms wait before a TUN TCP flow to a server that speaks first
+is dialed, WireGuard handshake timestamps 27 s ahead of wireguard-go's (a
+wireguard-go client taking over the same key is refused for about 27 s), a
+WireGuard tunnel stop that leaves the server's TCP flows open until its own
+timeout, and four limitations of 0.10.1 that 0.11.0 does not change: MASQUE's
+UDP datagram size limit and slow one-flow download, an mKCP server learning late
+of a cancelled flow, and a handshake failure against a server that picks a
+cipher suite rustls does not implement. For source development, build the native
+artifacts locally before resolving the Swift package.
 
 Native iOS, tvOS, macOS, and Android SDK packages for
 [`xray-rust`](https://github.com/aimalygin/xray-rust). The repository provides
@@ -86,7 +78,7 @@ SDK 0.8.1 and earlier do not provide this capability.
 | Mobile SDK | xray-rust | Core commit | C ABI |
 | --- | --- | --- | --- |
 | Unreleased source snapshot | commit pin; core reports `0.10.1` | `d481fdfa61afad8663d67e0abdcf80b3e060bfe3` | `1.18` |
-| `0.11.0` (unpublished preparation) | exact candidate | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
+| `0.11.0` | `v0.11.0` | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
 | `0.10.1` | `v0.10.1` | `3cef7c42c2fd296afd27ab0b6435c632842e1a26` | `1.17` |
 | `0.10.0` | `v0.10.0` | `7eb199bba2562659fdbf0bcde9820e016dd8530c` | `1.17` |
 | `0.9.0` | `v0.9.0` | `30928ad51b4a434546cf143f8e385a8746523172` | `1.15` |
