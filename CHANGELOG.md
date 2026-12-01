@@ -9,12 +9,13 @@ published yet; the core candidate is pinned by commit until its release
 evidence and annotated `v0.11.0` tag exist.
 
 - Pin the exact 0.11.0 core candidate in commit mode: commit
-  `602501cbcc83127486588fc50f1b2f9302d90039`, tree
-  `e58351d7c6aec1404673fbf63560fe4ebc1b107d`, with its Cargo.lock digest.
-  Synchronize the canonical Apple/Android sources and tests; the FFI header
-  and the module map are those of core `d481fdf`, so C ABI is 1.18, and the
-  core reports 0.11.0. See the
-  [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/602501cbcc83127486588fc50f1b2f9302d90039/docs/v0110-release.md).
+  `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb`, tree
+  `5fe9cb7f17b93ada2caaea4a497fc09f1b98d35b`, with its Cargo.lock digest.
+  Synchronize the canonical Apple/Android sources and tests; the module map
+  is that of core `d481fdf`, so C ABI is 1.18, and the core reports 0.11.0.
+  The FFI header differs from `d481fdf` only in a comment (the Hysteria2 UDP
+  default), so its pinned digest moves. See the
+  [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/docs/v0110-release.md).
 - ABI 1.18: Swift `XrayCore` initializers and Kotlin `XrayCore.create` take an
   optional `runtimeWorkerThreads`, from 1 to 64, which sets the core's Tokio
   worker count before the configuration loads. They check
@@ -50,6 +51,11 @@ evidence and annotated `v0.11.0` tag exist.
   `XrayVlessURLImporter.configJSONAddingRouteOnlyToImportedSniffing(_:)`,
   `XrayClientProfile.addingRouteOnlyToImportedSniffingIfNeeded()` and
   `XrayVlessUrlImporter.configJsonAddingRouteOnlyToImportedSniffing`.
+- Swift and Kotlin `XrayHysteriaStreamLimits` default to 128 UDP sessions
+  per QUIC session, up from 32; the accepted range stays 1–128. At the limit
+  the core no longer refuses a new Hysteria2 UDP flow: it closes the least
+  recently active session, as a NAT table does (Xray-core keeps no limit
+  there). A new TCP stream past its limit still fails.
 - From the core: the TUN loop no longer wakes every second, so an idle VPN
   sleeps between packets (on an iPhone 17 Pro Max with one outbound, 101
   wake-ups a minute became 13); a quiet TCP flow gives back its send buffer;
@@ -64,7 +70,7 @@ evidence and annotated `v0.11.0` tag exist.
   with warnings. A base64 JSON `vmess://` link without TLS imports when it
   carries `sni`, `alpn` or `fp`. A DNS answer with a name over 255 octets is
   dropped. See the
-  [core changelog](https://github.com/aimalygin/xray-rust/blob/602501cbcc83127486588fc50f1b2f9302d90039/CHANGELOG.md#0110---2026-11-29).
+  [core changelog](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/CHANGELOG.md#0110---2026-11-29).
 
 ## 0.10.1 - 2026-11-16
 

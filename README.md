@@ -28,13 +28,14 @@ device runs carried over from 0.10.0's build. For source development, build the
 native artifacts locally before resolving the Swift package.
 
 The `main` branch prepares SDK **0.11.0** against the exact core candidate
-[`602501c`](https://github.com/aimalygin/xray-rust/commit/602501cbcc83127486588fc50f1b2f9302d90039):
+[`fbe58be`](https://github.com/aimalygin/xray-rust/commit/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb):
 C ABI 1.18 (a host-chosen runtime worker count, also through a
 `runtimeWorkerThreads()` override of both VPN integrations), the tunnel
 provider's `activeCore` and `handleCustomAppMessage(_:core:)`, TUN TCP
-sniffing with `routeOnly` for imported and saved profiles, and the core's
+sniffing with `routeOnly` for imported and saved profiles, a Hysteria2 UDP
+default of 128 sessions, and the core's
 other 0.11.0 changes listed in [the changelog](CHANGELOG.md#0110---2026-11-30).
-The [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/602501cbcc83127486588fc50f1b2f9302d90039/docs/v0110-release.md)
+The [core 0.11.0 preparation record](https://github.com/aimalygin/xray-rust/blob/fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb/docs/v0110-release.md)
 tracks its scope and qualification. Nothing is published yet: the commit pin
 and unprepared artifact locks block publication until the core's v0.11 release
 evidence and annotated `v0.11.0` tag exist. Use the installation examples below
@@ -85,7 +86,7 @@ SDK 0.8.1 and earlier do not provide this capability.
 | Mobile SDK | xray-rust | Core commit | C ABI |
 | --- | --- | --- | --- |
 | Unreleased source snapshot | commit pin; core reports `0.10.1` | `d481fdfa61afad8663d67e0abdcf80b3e060bfe3` | `1.18` |
-| `0.11.0` (unpublished preparation) | exact candidate | `602501cbcc83127486588fc50f1b2f9302d90039` | `1.18` |
+| `0.11.0` (unpublished preparation) | exact candidate | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
 | `0.10.1` | `v0.10.1` | `3cef7c42c2fd296afd27ab0b6435c632842e1a26` | `1.17` |
 | `0.10.0` | `v0.10.0` | `7eb199bba2562659fdbf0bcde9820e016dd8530c` | `1.17` |
 | `0.9.0` | `v0.9.0` | `30928ad51b4a434546cf143f8e385a8746523172` | `1.15` |
@@ -167,8 +168,10 @@ unstarted core; ordinary `start()` retains its existing startup-probe behavior.
 Both adapters expose Hysteria2/WireGuard rebind, outbound URL probes,
 `XrayHysteriaStreamLimits` and `XrayTunAdmissionOptions` through `XrayCore`.
 Supply limits and admission when creating the core, before loading its config.
-The default Hysteria2 limits remain 64 TCP streams and 32 UDP sessions per QUIC
-session; explicit limits accept 1–256 and 1–128 respectively. Rebind returns the
+The default Hysteria2 limits are 64 TCP streams and 128 UDP sessions per QUIC
+session (UDP was 32 before 0.11.0); explicit limits accept 1–256 and 1–128
+respectively. A new TCP stream past its limit fails; a new UDP session past it
+closes the least recently active one. Rebind returns the
 number of accepted/coalesced requests, not a network-change completion signal.
 The Android host owns its network-change observer.
 
@@ -192,7 +195,7 @@ import XrayMobileAdapter
 
 final class PacketTunnelProvider: XrayPacketTunnelProvider {
     override func hysteriaStreamLimits() throws -> XrayHysteriaStreamLimits? {
-        try .init(maxTcpStreams: 128, maxUdpSessions: 64)
+        try .init(maxTcpStreams: 128)
     }
 
     override func tunAdmissionOptions() throws -> XrayTunAdmissionOptions? {
@@ -207,7 +210,7 @@ final class PacketTunnelProvider: XrayPacketTunnelProvider {
 These hooks run once per configured start, before DNS bootstrap and network
 settings; a thrown error fails startup. Their settings remain fixed until restart
 and apply to both direct utun fd and packetFlow backends. Default implementations
-return `nil`, preserving the core's 64/32 limits and disabled admission path.
+return `nil`, preserving the core's 64/128 limits and disabled admission path.
 Admission callbacks may run concurrently and finish after tunnel shutdown: avoid
 retaining the provider or calling lifecycle methods from a callback. Explicit
 denial remains denied with `failOpen: true`; queue/buffer exhaustion also drops.
