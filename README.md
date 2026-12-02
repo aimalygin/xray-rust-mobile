@@ -6,8 +6,8 @@ Project website: [xray-rust.aimalygin.chatgpt.site](https://xray-rust.aimalygin.
 
 For Kotlin Multiplatform apps, [`xray-rust-kmp`](https://github.com/aimalygin/xray-rust-kmp)
 wraps this SDK so shared Android and iOS code can import proxy links, control
-the VPN tunnel and observe its state. Build the KMP library from tag `v0.10.1`
-using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.10.1#use-it-in-your-project).
+the VPN tunnel and observe its state. Build the KMP library from tag `v0.11.0`
+using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.11.0#use-it-in-your-project).
 
 SDK **0.11.0** pins core
 [`v0.11.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.11.0) (C ABI
@@ -19,8 +19,7 @@ sessions, and the core's other 0.11.0 changes listed in [the
 changelog](CHANGELOG.md#0110---2026-11-30). The protocols 0.9.0 shipped remain
 supported; legacy VMess remains excluded. See [GitHub
 Releases](https://github.com/aimalygin/xray-rust-mobile/releases) for
-downloadable artifacts and publication status; until the 0.11.0 packages are
-published, the installation examples below use 0.10.1. The [core 0.11.0 evidence
+downloadable artifacts and publication status. The [core 0.11.0 evidence
 and limitations](https://github.com/aimalygin/xray-rust/releases/tag/v0.11.0)
 record what the owner accepted for this release: untested Android Wi-Fi/cellular
 transitions, a 200 ms wait before a TUN TCP flow to a server that speaks first
@@ -77,7 +76,6 @@ SDK 0.8.1 and earlier do not provide this capability.
 
 | Mobile SDK | xray-rust | Core commit | C ABI |
 | --- | --- | --- | --- |
-| Unreleased source snapshot | commit pin; core reports `0.10.1` | `d481fdfa61afad8663d67e0abdcf80b3e060bfe3` | `1.18` |
 | `0.11.0` | `v0.11.0` | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
 | `0.10.1` | `v0.10.1` | `3cef7c42c2fd296afd27ab0b6435c632842e1a26` | `1.17` |
 | `0.10.0` | `v0.10.0` | `7eb199bba2562659fdbf0bcde9820e016dd8530c` | `1.17` |
@@ -236,7 +234,7 @@ Add the package:
 dependencies: [
     .package(
         url: "https://github.com/aimalygin/xray-rust-mobile.git",
-        exact: "0.10.1"
+        exact: "0.11.0"
     ),
 ]
 ~~~
@@ -401,12 +399,12 @@ In the app module's `build.gradle.kts`:
 
 ~~~kotlin
 dependencies {
-    implementation("io.github.aimalygin:xray-rust-mobile:0.10.1")
+    implementation("io.github.aimalygin:xray-rust-mobile:0.11.0")
 }
 ~~~
 
 The published coordinate, POM, signatures, sources, and API documentation are
-listed on [Maven Central](https://central.sonatype.com/artifact/io.github.aimalygin/xray-rust-mobile/0.10.1).
+listed on [Maven Central](https://central.sonatype.com/artifact/io.github.aimalygin/xray-rust-mobile/0.11.0).
 
 Hosts that expose an explicit debug-logging preference can enable the core's
 sanitized access and error logs by creating a private directory before loading
