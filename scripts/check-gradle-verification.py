@@ -122,6 +122,43 @@ def verify_remote(item: tuple[tuple[str, ...], str, str]) -> str:
     )
 
 
+def is_plugin_marker_pom(group: str, name: str, version: str, artifact_name: str) -> bool:
+    return name == f"{group}.gradle.plugin" and artifact_name == f"{name}-{version}.pom"
+
+
+def parse_also_trust(
+    checksum_element: ET.Element,
+    namespace: str,
+    checksum: str,
+    plugin_marker_pom: bool,
+    portal_url: str,
+    label: str,
+) -> list[tuple[tuple[str, ...], str, str]]:
+    # The Gradle Plugin Portal generates its own marker POM for a plugin that is
+    # also on Maven Central, with the same dependency and different bytes. When
+    # Central does not answer a runner, Gradle takes the Portal's marker, so a
+    # marker POM may also trust that digest. It must come from the Portal itself.
+    items: list[tuple[tuple[str, ...], str, str]] = []
+    seen = {checksum}
+    for child in checksum_element:
+        value = child.attrib.get("value", "")
+        if (
+            child.tag != f"{{{namespace}}}also-trust"
+            or set(child.attrib) != {"value"}
+            or not SHA256.fullmatch(value)
+        ):
+            raise VerificationError(f"{label}: malformed also-trust SHA-256")
+        if not plugin_marker_pom:
+            raise VerificationError(
+                f"{label}: only a plugin marker POM may also trust a Plugin Portal digest"
+            )
+        if value in seen:
+            raise VerificationError(f"{label}: duplicate also-trust SHA-256")
+        seen.add(value)
+        items.append(((portal_url,), value, f"{label} (Plugin Portal marker)"))
+    return items
+
+
 def parse_trust(value: str) -> tuple[str, str]:
     parts = value.split(":")
     if len(parts) != 2 or not all(parts):
@@ -186,6 +223,16 @@ def parse_metadata(
             urls = tuple(f"{root_url}/{suffix}" for root_url in repositories(group))
             label = f"{group}:{name}:{version}:{artifact_name}"
             items.append((urls, checksum, label))
+            items.extend(
+                parse_also_trust(
+                    checksums[0],
+                    namespace["v"],
+                    checksum,
+                    is_plugin_marker_pom(group, name, version, artifact_name),
+                    f"{PLUGIN_ROOT}/{suffix}",
+                    label,
+                )
+            )
     if not items:
         raise VerificationError(f"{path}: metadata contains no artifacts")
     return items
