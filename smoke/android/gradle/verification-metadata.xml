@@ -1875,7 +1875,9 @@
       </component>
       <component group="org.jetbrains.kotlin.android" name="org.jetbrains.kotlin.android.gradle.plugin" version="2.2.21">
          <artifact name="org.jetbrains.kotlin.android.gradle.plugin-2.2.21.pom">
-            <sha256 value="8b4103cc1412eb838a33c36b0e5c6e63bd0cace4c30ab9658f3861e41fc08389" origin="Canonical Maven repository (published sidecar verified)"/>
+            <sha256 value="8b4103cc1412eb838a33c36b0e5c6e63bd0cace4c30ab9658f3861e41fc08389" origin="Canonical Maven repository (published sidecar verified)">
+               <also-trust value="45c2d0d6f1f62b1f724900693d48a68f58be3d73602e29f9167489d2332a5fb6"/>
+            </sha256>
          </artifact>
       </component>
       <component group="org.jetbrains.kotlinx" name="kotlinx-coroutines-bom" version="1.6.4">
