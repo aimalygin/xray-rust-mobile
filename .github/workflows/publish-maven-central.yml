@@ -73,7 +73,7 @@ jobs:
   publish:
     needs: validate-stable-tag
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: maven-central
     env:
       XRAY_RELEASE_TAG: ${{ inputs.tag }}
@@ -280,7 +280,9 @@ jobs:
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
         run: |
           auth="$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 -w0)"
-          for attempt in {1..60}; do
+          # Central can need more than ten minutes to publish an accepted
+          # bundle. Poll every 30 seconds for 45 minutes, within the job timeout.
+          for attempt in {1..90}; do
             response="$(
               curl --fail --silent --show-error \
                 --request POST \
@@ -313,7 +315,7 @@ jobs:
                 exit 1
                 ;;
             esac
-            sleep 10
+            sleep 30
           done
           echo "Timed out waiting for Maven Central: $DEPLOYMENT_ID" >&2
           exit 1
