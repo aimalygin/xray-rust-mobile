@@ -153,9 +153,11 @@ a manual dispatch remains for retries.
 
 The workflow removes repository-level `maven-metadata.xml`, adds the required
 Javadoc artifact, regenerates checksums, signs every version artifact, uploads
-the bundle through the official Central Publisher Portal API, and waits for a
-validated or published state. Maven Central is immutable, so never retry a
-version that has already reached `PUBLISHED`.
+the bundle through the official Central Publisher Portal API, and waits up to
+45 minutes for a validated or published state. If that wait times out, Central
+may still publish the bundle: check the deployment in the Portal first. Maven
+Central is immutable, so never retry a version that has already reached
+`PUBLISHED`.
 
 Current 0.8.0 evidence (2026-10-12): the exact core `fcce4be` archive passed
 [the GitHub evidence gate](https://github.com/aimalygin/xray-rust/actions/runs/38288094780).
