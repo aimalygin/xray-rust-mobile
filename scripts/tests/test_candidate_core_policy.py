@@ -137,24 +137,37 @@ else:sys.exit(8)
         for profile in ['v010','v01']:
             with self.subTest(profile=profile):self.assertNotEqual(self.run_verifier(profile=profile).returncode,0)
 
+    def test_v012_requires_its_own_workflow(self):
+        (self.root/'release/version.env').write_text('XRAY_MOBILE_VERSION=0.12.0\n')
+        core=self.root/'release/core.env'
+        core.write_text(core.read_text().replace('v0.7.0-rc.1','v0.12.0'))
+        result=self.run_verifier(profile='v012')
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn('verified core v012 release evidence run',result.stdout)
+        for profile in ['v011','v01']:
+            with self.subTest(profile=profile):
+                self.assertNotEqual(self.run_verifier(profile=profile).returncode,0)
+
     def test_profile_selector_rejects_unknown_minor_versions(self):
         selector=ROOT/'scripts/release-evidence-profile.sh'
         for version,profile in [('0.8.1','v08'),('0.9.0','v09'),('v0.9.0-rc.1','v09'),('v0.6.1','v06')]:
             r=subprocess.run(['bash',str(selector),version],capture_output=True,text=True)
             self.assertEqual((r.returncode,r.stdout.strip()),(0,profile),version)
-        for version in ['0.12.0','1.0.0','0.9','0.9.0-rc.0']:
+        for version in ['0.13.0','1.0.0','0.9','0.9.0-rc.0']:
             r=subprocess.run(['bash',str(selector),version],capture_output=True,text=True)
             self.assertNotEqual(r.returncode,0,version)
 
     def test_two_digit_minors_select_their_profiles_and_nothing_near_them_does(self):
         selector=ROOT/'scripts/release-evidence-profile.sh'
         for version,profile in [('0.10.0','v010'),('v0.10.0','v010'),('v0.10.0-rc.1','v010'),('0.10.12','v010'),
-                                ('0.11.0','v011'),('v0.11.0','v011'),('v0.11.0-rc.1','v011'),('0.11.3','v011')]:
+                                ('0.11.0','v011'),('v0.11.0','v011'),('v0.11.0-rc.1','v011'),('0.11.3','v011'),
+                                ('0.12.0','v012'),('v0.12.0','v012'),('v0.12.0-rc.1','v012'),('0.12.1','v012')]:
             r=subprocess.run(['bash',str(selector),version],capture_output=True,text=True)
             self.assertEqual((r.returncode,r.stdout.strip()),(0,profile),version)
-        # "0.1" is a prefix of "0.10" and "0.11": neither it nor a longer minor may match.
+        # Reject partial matches of two-digit minors and malformed release tags.
         for version in ['0.1.0','v0.1.10','0.100.0','0.101.0','0.110.0','0.111.0','0.10','0.11','0.1',
-                        '0.10.','0.11.','0.10.01','0.11.01','v0.10.0-rc.0','v0.11.0-rc.0','0.12.0',
+                        '0.10.','0.11.','0.10.01','0.11.01','v0.10.0-rc.0','v0.11.0-rc.0','0.13.0',
+                        '0.120.0','0.12','0.12.','0.12.01','v0.12.0-rc.0','0.12.0/../x','0.12.0 ',
                         'v1.0.0','1.10.0','1.11.0','00.10.0','00.11.0','0.10.0 ','0.11.0 ','0.11.0/../x']:
             r=subprocess.run(['bash',str(selector),version],capture_output=True,text=True)
             self.assertNotEqual(r.returncode,0,version)
