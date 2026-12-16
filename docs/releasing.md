@@ -1,5 +1,12 @@
 # Release process
 
+The 0.12.0 candidate uses core [`03d45d75`](https://github.com/aimalygin/xray-rust/commit/03d45d75640081fb8b96135d4e7332587cbea60c)
+(tree `beef8fb935b645611ec303e97436eeb57a692599`) and C ABI 1.19.
+The SDK adapters and public FFI header match the snapshots synchronized
+from `67c993de`. The commit pin supports CI and the device campaign.
+Before preparing binaries, verify the exact core release, including the
+`v012` evidence run and the annotated tag, and switch the pin to that tag.
+
 The 0.11.0 release requested on 2026-11-29 pins core `v0.11.0` (tag object
 `e7fbccaf8de6dd52d98b31e5f96f73de1f8d26f3`), commit `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` (tree
 `5fe9cb7f17b93ada2caaea4a497fc09f1b98d35b`), the merge commit of core #394. C
