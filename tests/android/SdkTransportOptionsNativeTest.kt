@@ -49,6 +49,25 @@ class SdkTransportOptionsNativeTest {
         }
     }
 
+    @Test fun tunPathCountersThroughPublicPackageApi() {
+        assumeTrue(java.lang.Boolean.getBoolean("xray.test.nativeImport"))
+        val version = XrayCore.ffiInfo().version
+        assertEquals(1, version.major)
+        assertTrue(version.minor >= 19)
+        val config = """{"inbounds":[{"protocol":"tun"}],"outbounds":[{"protocol":"freedom"}]}"""
+        XrayCore.create(config).use { core ->
+            core.start()
+            val stats = core.stats()
+            val next = core.stats()
+            assertTrue(next.tunLoopTurns >= stats.tunLoopTurns)
+            assertTrue(next.tunStackPolls >= stats.tunStackPolls)
+            // This in-memory TUN never starts the file descriptor pump.
+            assertEquals(0L, stats.tunFdReadCalls)
+            assertEquals(0L, stats.tunFdReadWouldBlock)
+            assertEquals(0L, stats.tunFdWriteCalls)
+        }
+    }
+
     @Test fun runtimeWorkerThreadsThroughPublicPackageApi() {
         assumeTrue(java.lang.Boolean.getBoolean("xray.test.nativeImport"))
         assertTrue(XrayCore.ffiInfo().supports(XrayFfiCapability.RuntimeWorkerThreads))

@@ -56,7 +56,7 @@ final class SdkConsumerTests: XCTestCase {
     func testHostOptionsAndIdleRebindThroughPackagedFFI() throws {
         let info = XrayCore.ffiInfo
         XCTAssertEqual(info.version.major, 1)
-        XCTAssertGreaterThanOrEqual(info.version.minor, 11)
+        XCTAssertGreaterThanOrEqual(info.version.minor, 19)
         XCTAssertTrue(info.supports(.hysteriaStreamLimits))
         XCTAssertTrue(info.supports(.tunAdmission))
         XCTAssertTrue(info.supports(.outboundProbe))
@@ -70,6 +70,13 @@ final class SdkConsumerTests: XCTestCase {
         defer { try? core.stop() }
         XCTAssertEqual(try core.rebindHysteria(), 0)
         XCTAssertEqual(try core.rebindWireGuard(), 0)
+        // This in-memory TUN never starts the file descriptor pump.
+        let stats = try core.stats()
+        XCTAssertGreaterThanOrEqual(try core.stats().tunLoopTurns, stats.tunLoopTurns)
+        XCTAssertGreaterThanOrEqual(try core.stats().tunStackPolls, stats.tunStackPolls)
+        XCTAssertEqual(stats.tunFdReadCalls, 0)
+        XCTAssertEqual(stats.tunFdReadWouldBlock, 0)
+        XCTAssertEqual(stats.tunFdWriteCalls, 0)
     }
 
     func testSalamanderAndHoppingSurvivePublicImportAndPreflight() throws {

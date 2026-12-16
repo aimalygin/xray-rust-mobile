@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Sync the Apple and Android adapters to core [`67c993de`](https://github.com/aimalygin/xray-rust/commit/67c993ded8bc1e4480d89a003f3a0ec50c1998ae).
+  C ABI 1.19 adds five counters to Swift `XrayTunStatsSnapshot` and Kotlin
+  `XrayTunStats`. Subtract successive snapshots to count TUN loop turns,
+  stack polls, file descriptor reads, reads that would block and writes.
+  Recompile Kotlin consumers against the updated data class.
+- Recognize `h2c` and `h2c+local` DNS server URLs during VPN bootstrap on
+  both platforms.
+- Select the core `v012` evidence workflow for 0.12 releases. The SDK still
+  requires a verified core tag and a new Apple artifact before publication.
+
 ## 0.11.0 - 2026-11-30
 
 The core's 0.11.0 release: C ABI 1.18, TUN TCP sniffing and the TUN loop
