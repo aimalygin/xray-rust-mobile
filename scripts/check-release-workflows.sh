@@ -110,6 +110,12 @@ for workflow in "$ci_workflow" "$release_workflow"; do
     'python3 scripts/check-gradle-verification.py --online' \
     "$(basename "$workflow") does not authenticate Gradle locks against canonical repositories"
   require_text "$workflow" \
+    '--strict-metadata android/gradle/verification-metadata.xml' \
+    "$(basename "$workflow") does not verify the SDK locks without local trust"
+  require_text "$workflow" \
+    'smoke/android/gradle/verification-metadata.xml' \
+    "$(basename "$workflow") does not verify the smoke build locks"
+  require_text "$workflow" \
     '--allow-local-trust io.github.aimalygin:xray-rust-mobile' \
     "$(basename "$workflow") does not scope the smoke-build local trust exception"
 done

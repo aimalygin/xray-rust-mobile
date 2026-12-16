@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -52,6 +55,39 @@ class GradleVerificationTests(unittest.TestCase):
         path = Path(temporary.name) / "verification-metadata.xml"
         path.write_text(text, encoding="utf-8")
         return CHECKER.parse_metadata(path, set())
+
+    def test_combined_check_shares_only_identical_downloads(self) -> None:
+        common = (("https://example.org/file",), PRIMARY, "file")
+        different_hash = (common[0], PORTAL, "file")
+        different_source = (("https://example.org/other",), PRIMARY, "file")
+        args = ["verify", "--online", "--strict-metadata", "strict", "smoke"]
+        with (
+            patch("sys.argv", args),
+            patch.object(CHECKER, "parse_metadata", side_effect=[
+                [common, different_hash], [common, different_source]
+            ]),
+            patch.object(CHECKER, "verify_remote") as verify,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(CHECKER.main(), 0)
+        self.assertCountEqual(
+            [c.args[0] for c in verify.call_args_list], [common, different_hash, different_source]
+        )
+
+    def test_combined_check_keeps_smoke_local_trust_out_of_sdk(self) -> None:
+        smoke = str(ROOT / "smoke/android/gradle/verification-metadata.xml")
+        args = [
+            "verify", "--online", "--allow-local-trust", "io.github.aimalygin:xray-rust-mobile",
+            "--strict-metadata", smoke, smoke,
+        ]
+        with (
+            patch("sys.argv", args),
+            patch.object(CHECKER, "verify_online") as online,
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
+            self.assertEqual(CHECKER.main(), 1)
+        self.assertIn("trusted artifacts differ", err.getvalue())
+        online.assert_not_called()
 
     def test_marker_pom_also_trusts_a_portal_digest_checked_on_the_portal(self) -> None:
         items = self.parse(
