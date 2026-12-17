@@ -72,8 +72,7 @@ jobs:
       - name: Authenticate Gradle artifacts against canonical repositories
         run: |
           python3 scripts/check-gradle-verification.py --online \
-            android/gradle/verification-metadata.xml
-          python3 scripts/check-gradle-verification.py --online \
+            --strict-metadata android/gradle/verification-metadata.xml \
             --allow-local-trust io.github.aimalygin:xray-rust-mobile \
             smoke/android/gradle/verification-metadata.xml
 

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-16
+
+- Pin the [core candidate](https://github.com/aimalygin/xray-rust/commit/166e1537fc4fe1bd0e7a54f09a10cb5963c751bc)
+  for the device tests. It includes per-stream XHTTP receive windows on mobile,
+  WireGuard timestamp and shutdown fixes, and fewer scheduled probes when
+  balancers are idle. To use the adaptive window, omit `h2StreamReceiveWindow`.
+  Existing explicit values keep a fixed window.
+
 - Sync the Apple and Android adapters to core [`67c993de`](https://github.com/aimalygin/xray-rust/commit/67c993ded8bc1e4480d89a003f3a0ec50c1998ae).
   C ABI 1.19 adds five counters to Swift `XrayTunStatsSnapshot` and Kotlin
   `XrayTunStats`. Subtract successive snapshots to count TUN loop turns,

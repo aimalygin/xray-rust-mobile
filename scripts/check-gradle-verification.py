@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import hashlib
+import itertools
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.parse
 import xml.etree.ElementTree as ET
 
@@ -61,65 +63,90 @@ def curl_arguments(url: str) -> list[str]:
     ]
 
 
-def verify_remote_url(url: str, expected_sha256: str, label: str) -> None:
-    sidecar = ""
-    sidecar_algorithm = ""
-    # Some canonical Maven metadata artifacts publish only an MD5 sidecar.
-    # The artifact itself is still fetched over HTTPS and must match the
-    # independently recorded Gradle SHA-256; the sidecar binds it to the
-    # canonical repository's published object.
-    for algorithm, pattern in (("sha256", SHA256), ("sha1", SHA1), ("md5", MD5)):
-        result = subprocess.run(
-            curl_arguments(f"{url}.{algorithm}"),
-            check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-        if result.returncode == 0:
-            try:
-                candidate = result.stdout.decode("ascii", "strict").strip().split()[0].lower()
-            except (UnicodeError, IndexError) as error:
-                raise VerificationError(f"{label}: invalid canonical {algorithm} sidecar") from error
-            if not pattern.fullmatch(candidate):
-                raise VerificationError(f"{label}: invalid canonical {algorithm} sidecar")
-            sidecar = candidate
-            sidecar_algorithm = algorithm
-            break
-    if not sidecar_algorithm:
-        raise VerificationError(f"{label}: canonical repository has no checksum sidecar")
-
-    published = hashlib.new(sidecar_algorithm, usedforsecurity=False)
-    sha256 = hashlib.sha256()
-    process = subprocess.Popen(
-        curl_arguments(url), stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    )
-    assert process.stdout is not None
-    while chunk := process.stdout.read(1024 * 1024):
-        published.update(chunk)
-        sha256.update(chunk)
-    _, stderr = process.communicate()
-    if process.returncode != 0:
-        raise VerificationError(
-            f"{label}: canonical download failed: {stderr.decode(errors='replace').strip()}"
-        )
-    if published.hexdigest() != sidecar:
-        raise VerificationError(f"{label}: artifact differs from its canonical sidecar")
-    if sha256.hexdigest() != expected_sha256:
-        raise VerificationError(f"{label}: artifact differs from Gradle SHA-256 metadata")
-
-
 def verify_remote(item: tuple[tuple[str, ...], str, str]) -> str:
     urls, expected_sha256, label = item
-    failures: list[str] = []
+    failures = []
     for url in urls:
         try:
             verify_remote_url(url, expected_sha256, label)
             return label
-        except (OSError, VerificationError) as error:
+        except VerificationError as error:
             failures.append(str(error))
-    raise VerificationError(
-        f"{label}: no canonical repository matched: {'; '.join(failures)}"
+    raise VerificationError(f"{label}: no canonical repository matched: {'; '.join(failures)}")
+
+
+def download(url: str, destination: pathlib.Path) -> subprocess.CompletedProcess:
+    # curl can truncate its --output file before retrying a partial transfer.
+    # A stdout pipe cannot retract bytes already consumed by the verifier.
+    return subprocess.run(
+        [*curl_arguments(url), "--output", str(destination), "--write-out", "%{http_code}"],
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
+
+
+def verify_remote_url(url: str, expected_sha256: str, label: str) -> None:
+    try:
+        with tempfile.TemporaryDirectory(prefix="xray-mobile-gradle-verify-") as directory:
+            sidecar_path = pathlib.Path(directory) / "sidecar"
+            artifact_path = pathlib.Path(directory) / "artifact"
+            sidecar = ""
+            sidecar_algorithm = ""
+            request_errors = []
+            # Some canonical Maven metadata artifacts publish only an MD5 sidecar.
+            # The artifact itself is still fetched over HTTPS and must match the
+            # independently recorded Gradle SHA-256; the sidecar binds it to the
+            # canonical repository's published object.
+            for algorithm, pattern in (("sha256", SHA256), ("sha1", SHA1), ("md5", MD5)):
+                sidecar_result = download(f"{url}.{algorithm}", sidecar_path)
+                if sidecar_result.returncode == 0:
+                    fields = sidecar_path.read_text(encoding="ascii").split()
+                    candidate = fields[0].lower() if fields else ""
+                    if not pattern.fullmatch(candidate):
+                        raise VerificationError(f"{label}: invalid canonical {algorithm} sidecar")
+                    sidecar = candidate
+                    sidecar_algorithm = algorithm
+                    break
+                # curl --fail exits 22 for HTTP errors. A missing sidecar
+                # can be normal, but a rejected or interrupted request is
+                # evidence of a failed download, not a missing checksum.
+                status = sidecar_result.stdout.decode("ascii", errors="replace").strip()
+                if sidecar_result.returncode != 22 or status not in ("404", "410"):
+                    request_errors.append(
+                        f"{algorithm} HTTP {status or 'unknown'} (curl {sidecar_result.returncode})"
+                    )
+            if not sidecar_algorithm:
+                host = urllib.parse.urlsplit(url).hostname
+                if request_errors:
+                    raise VerificationError(
+                        f"{label}: {host} checksum download failed: {', '.join(request_errors)}"
+                    )
+                raise VerificationError(f"{label}: canonical repository {host} has no checksum sidecar")
+            result = download(url, artifact_path)
+            if result.returncode != 0:
+                raise VerificationError(
+                    f"{label}: canonical download failed: "
+                    f"{result.stderr.decode(errors='replace').strip()}"
+                )
+            published = hashlib.new(sidecar_algorithm, usedforsecurity=False)
+            sha256 = hashlib.sha256()
+            with artifact_path.open("rb") as artifact:
+                while chunk := artifact.read(1024 * 1024):
+                    published.update(chunk)
+                    sha256.update(chunk)
+    except (OSError, UnicodeError) as error:
+        raise VerificationError(f"{label}: canonical download failed: {error}") from error
+    if published.hexdigest() != sidecar:
+        raise VerificationError(
+            f"{label}: artifact differs from its canonical {sidecar_algorithm} sidecar "
+            f"(expected {sidecar}, downloaded {published.hexdigest()})"
+        )
+    if sha256.hexdigest() != expected_sha256:
+        raise VerificationError(
+            f"{label}: artifact differs from Gradle SHA-256 metadata "
+            f"(expected {expected_sha256}, downloaded {sha256.hexdigest()})"
+        )
 
 
 def is_plugin_marker_pom(group: str, name: str, version: str, artifact_name: str) -> bool:
@@ -238,10 +265,32 @@ def parse_metadata(
     return items
 
 
+def verify_online(items, workers: int = 12) -> None:
+    # Submitting the whole list makes the executor drain hundreds of
+    # queued downloads on exit even after a verification has failed.
+    remaining = iter(items)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+        pending = {executor.submit(verify_remote, item) for item in itertools.islice(remaining, workers)}
+        while pending:
+            finished, pending = concurrent.futures.wait(
+                pending, return_when=concurrent.futures.FIRST_COMPLETED
+            )
+            for future in finished:
+                future.result()
+            pending.update(
+                executor.submit(verify_remote, item) for item in itertools.islice(remaining, len(finished))
+            )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("metadata", type=pathlib.Path)
     parser.add_argument("--online", action="store_true")
+    parser.add_argument(
+        "--strict-metadata",
+        type=pathlib.Path,
+        help="also verify this file with no local trust or generated checksums",
+    )
     parser.add_argument("--allow-local-trust", action="append", default=[], type=parse_trust)
     parser.add_argument("--allow-generated", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -249,11 +298,12 @@ def main() -> int:
         items = parse_metadata(
             args.metadata, set(args.allow_local_trust), args.allow_generated
         )
+        if args.strict_metadata is not None:
+            items.extend(parse_metadata(args.strict_metadata, set()))
         if args.online:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
-                futures = [executor.submit(verify_remote, item) for item in items]
-                for future in concurrent.futures.as_completed(futures):
-                    future.result()
+            # Only identical URL lists, expected hashes and labels can share
+            # a download. Plugin Portal marker checks retain their own origin.
+            verify_online(dict.fromkeys(items))
     except (ET.ParseError, OSError, VerificationError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
