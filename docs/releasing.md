@@ -16,6 +16,22 @@ cellular transitions. The iPhone comparison used a test REALITY profile
 in XrayClient, with a before/after control for #461. There was no direct
 0.11.0 phone baseline or Ookla Multi run on the affected connection.
 
+[Release run 50141588364](https://github.com/aimalygin/xray-rust-mobile/actions/runs/50141588364)
+published the [SDK](https://github.com/aimalygin/xray-rust-mobile/releases/tag/v0.12.0),
+GitHub Packages and Maven Central on 2026-12-17. The annotated tag points to
+`be69443df7df172488b3d7b5398600cf7d97e2fa`. Clean consumers passed.
+
+- SwiftPM resolved exactly 0.12.0 at that commit. A release build on macOS
+  loaded the XCFramework, reported C ABI 1.19 and accessed the five new
+  TUN counter key paths. The archive matched the SwiftPM checksum
+  `6204a359fe5be3e602e350acf8aa35c12f43e089dbadcec7edb2678f0abaa8df`.
+- Gradle resolved `io.github.aimalygin:xray-rust-mobile:0.12.0` from Central
+  with a fresh cache and strict dependency verification. The minified APK
+  passed manifest, JNI mapping and native library checks on all four ABIs.
+  The AAR matched the GitHub asset with SHA-256
+  `cfa4204951dc9c132a9a36acd657340fba95b07e7eacc84f5980b6727e9d11e5`.
+  The POM, Gradle metadata, sources and Javadoc matched the release bundle.
+
 The 0.11.0 release requested on 2026-11-29 pins core `v0.11.0` (tag object
 `e7fbccaf8de6dd52d98b31e5f96f73de1f8d26f3`), commit `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` (tree
 `5fe9cb7f17b93ada2caaea4a497fc09f1b98d35b`), the merge commit of core #394. C

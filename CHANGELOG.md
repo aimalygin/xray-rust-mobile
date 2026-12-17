@@ -17,8 +17,11 @@
   Recompile Kotlin consumers against the updated data class.
 - Recognize `h2c` and `h2c+local` DNS server URLs during VPN bootstrap on
   both platforms.
-- Select the core `v012` evidence workflow for 0.12 releases. The SDK still
-  requires a verified core tag and a new Apple artifact before publication.
+- Select the core `v012` evidence workflow for 0.12 releases. The
+  [published SDK](https://github.com/aimalygin/xray-rust-mobile/releases/tag/v0.12.0)
+  uses the [verified Apple archive](https://github.com/aimalygin/xray-rust-mobile/actions/runs/50119637100).
+  Android consumers can install
+  [0.12.0 from Maven Central](https://central.sonatype.com/artifact/io.github.aimalygin/xray-rust-mobile/0.12.0).
 
 ## 0.11.0 - 2026-11-30
 
