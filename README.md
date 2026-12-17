@@ -9,7 +9,7 @@ wraps this SDK so shared Android and iOS code can import proxy links, control
 the VPN tunnel and observe its state. Build the KMP library from tag `v0.11.0`
 using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.11.0#use-it-in-your-project).
 
-Development version **0.12.0** uses core [`03d45d75`](https://github.com/aimalygin/xray-rust/commit/03d45d75640081fb8b96135d4e7332587cbea60c)
+Development version **0.12.0** uses core [`166e1537`](https://github.com/aimalygin/xray-rust/commit/166e1537fc4fe1bd0e7a54f09a10cb5963c751bc)
 (C ABI 1.19). It adds five TUN activity counters, recognizes `h2c` and
 `h2c+local` DNS URLs during bootstrap and uses reader-driven XHTTP stream
 windows on mobile unless a fixed window is configured. Recompile Kotlin
@@ -82,7 +82,7 @@ SDK 0.8.1 and earlier do not provide this capability.
 
 | Mobile SDK | xray-rust | Core commit | C ABI |
 | --- | --- | --- | --- |
-| `0.12.0` (candidate) | `03d45d75` | `03d45d75640081fb8b96135d4e7332587cbea60c` | `1.19` |
+| `0.12.0` (candidate) | `166e1537` | `166e1537fc4fe1bd0e7a54f09a10cb5963c751bc` | `1.19` |
 | `0.11.0` | `v0.11.0` | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
 | `0.10.1` | `v0.10.1` | `3cef7c42c2fd296afd27ab0b6435c632842e1a26` | `1.17` |
 | `0.10.0` | `v0.10.0` | `7eb199bba2562659fdbf0bcde9820e016dd8530c` | `1.17` |

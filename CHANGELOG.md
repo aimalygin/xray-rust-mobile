@@ -4,7 +4,7 @@
 
 ## 0.12.0 - 2026-12-16
 
-- Pin the [core candidate](https://github.com/aimalygin/xray-rust/commit/03d45d75640081fb8b96135d4e7332587cbea60c)
+- Pin the [core candidate](https://github.com/aimalygin/xray-rust/commit/166e1537fc4fe1bd0e7a54f09a10cb5963c751bc)
   for the device tests. It includes per-stream XHTTP receive windows on mobile,
   WireGuard timestamp and shutdown fixes, and fewer scheduled probes when
   balancers are idle. To use the adaptive window, omit `h2StreamReceiveWindow`.
