@@ -1,11 +1,20 @@
 # Release process
 
-The 0.12.0 candidate uses core [`166e1537`](https://github.com/aimalygin/xray-rust/commit/166e1537fc4fe1bd0e7a54f09a10cb5963c751bc)
-(tree `c348a499edbc6058271967f00408971d0c04ebda`) and C ABI 1.19.
-The SDK adapters and public FFI header match the snapshots synchronized
-from `67c993de`. The commit pin supports CI and the device campaign.
-Before preparing binaries, verify the exact core release, including the
-`v012` evidence run and the annotated tag, and switch the pin to that tag.
+The 0.12.0 SDK pins [core `v0.12.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0),
+annotated tag `1c5b5f93110bdbaa9fba2994635689ad3b6ef3cd` on commit
+`166e1537fc4fe1bd0e7a54f09a10cb5963c751bc` and tree `c348a499edbc6058271967f00408971d0c04ebda`.
+It has the same header, module map and native adapter sources as
+the measured SDK commit `b86a705aba6da0800f80f400c9ae731d87f90349`.
+The C ABI is 1.19. [Full CI](https://github.com/aimalygin/xray-rust/actions/runs/49917526536),
+[evidence validation](https://github.com/aimalygin/xray-rust/actions/runs/50081876416)
+and [tag CI](https://github.com/aimalygin/xray-rust/actions/runs/50094686563) passed.
+The evidence ZIP has SHA-256 `ebf7bb9990d820666eac4825f7afe614f0a9d2927ed621ce3b298dea05d76205`.
+
+The [device report](https://github.com/aimalygin/xray-rust/blob/af86f749acfa00291a1169d82b4db9a4a21924e0/docs/device-results/2026-12-17-v0120-candidate/README.md)
+includes all attempts and limitations. Both Android backends skipped the
+cellular transitions. The iPhone comparison used a test REALITY profile
+in XrayClient, with a before/after control for #461. There was no direct
+0.11.0 phone baseline or Ookla Multi run on the affected connection.
 
 The 0.11.0 release requested on 2026-11-29 pins core `v0.11.0` (tag object
 `e7fbccaf8de6dd52d98b31e5f96f73de1f8d26f3`), commit `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` (tree
