@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+## 0.13.0 - 2026-12-29
+
+- Pin the [core candidate](https://github.com/aimalygin/xray-rust/commit/dba184baeceabfc6eb9864177e7da8d9d2254423)
+  for the device tests. Its compatibility reference is Xray-core v26.12.22.
+- Report a network change with one call, Swift and Kotlin
+  `XrayCore.networkChanged()` (C ABI 1.20, `NETWORK_CHANGE`). It makes the
+  WireGuard and Hysteria2 rebind requests, and it also closes idle pooled
+  connections and drops cached DNS answers of the old network. The Apple
+  provider and Android's `XrayNetworkChangeCoordinator` make this call
+  themselves. Apps that called `rebindWireGuard()` and `rebindHysteria()` can
+  replace both with it. The two older calls are unchanged.
+- `XrayHysteriaStreamLimits` accepts up to 1024 TCP streams instead of 256. The
+  default stays 64.
+- The Swift and Kotlin VLESS importers accept a link with an empty `sni=`, and
+  a RAW REALITY link without `sni`, and use the server's address as the server
+  name. The Swift importer no longer keeps the brackets of an IPv6 address,
+  which stopped the packet tunnel provider from starting.
+- From the core: some configurations that 0.12.0 loaded now fail. Bandwidths
+  such as `100 mbps` are decimal, so a `brutalUp` or `brutalDown` of `512 kbps`
+  falls below the minimum of 65,536 bytes per second. An XHTTP
+  `scMaxEachPostBytes` that is negative or a range from 0 is refused, and so is
+  an invalid TUN `guid`. `mux` on Trojan and Shadowsocks is ignored with a
+  warning.
+- From the core: `xray-access.log` and `xray-error.log` give the reason of a
+  failure as one fixed word instead of `<redacted>`. A file that passes 32 MiB
+  is cut in place to its newest 16 MiB.
+- Known limits: the `xmc` mask and the `google-drive` and `template` services
+  of XDRIVE work with Xray-core servers up to v26.11.9, not with v26.12.22. See
+  the [core changelog](https://github.com/aimalygin/xray-rust/blob/dba184baeceabfc6eb9864177e7da8d9d2254423/CHANGELOG.md#0130---2026-12-29)
+  for every change.
+- Select the core `v013` evidence workflow for 0.13 releases.
+
 ## 0.12.0 - 2026-12-16
 
 - Pin [core v0.12.0](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0)

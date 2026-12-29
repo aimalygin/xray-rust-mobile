@@ -834,6 +834,33 @@ Java_org_xrayrust_mobile_XrayCore_nativeRebindWireGuard(
   return static_cast<jlong>(accepted);
 } XRAY_JNI_CATCH_RETURN(env, 0)
 
+// {wireguard_accepted, quic_accepted}; zeros for a handle already closed.
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_org_xrayrust_mobile_XrayCore_nativeNetworkChanged(
+    JNIEnv *env, jobject, jlong handle) try {
+  uint64_t wireguard_accepted = 0;
+  uint64_t quic_accepted = 0;
+  NativeCore *native = core_from_handle(handle);
+  if (native != nullptr && native->core != nullptr) {
+    XrayError *error = nullptr;
+    const XrayStatus status = xray_core_network_changed(
+        native->core, &wireguard_accepted, &quic_accepted, &error);
+    if (!check_status(env, status, error)) {
+      return nullptr;
+    }
+  }
+  const jlong values[2] = {
+      static_cast<jlong>(wireguard_accepted),
+      static_cast<jlong>(quic_accepted),
+  };
+  jlongArray array = env->NewLongArray(2);
+  if (array == nullptr) {
+    return nullptr;
+  }
+  env->SetLongArrayRegion(array, 0, 2, values);
+  return array;
+} XRAY_JNI_CATCH_RETURN(env, nullptr)
+
 extern "C" JNIEXPORT void JNICALL
 Java_org_xrayrust_mobile_XrayCore_nativeSetTunAdmission(
     JNIEnv *env, jobject, jlong handle, jobject object, jint timeout_ms, jboolean fail_open) try {
@@ -865,8 +892,8 @@ Java_org_xrayrust_mobile_XrayCore_nativeSetHysteriaStreamLimits(
     JNIEnv *env, jobject, jlong handle, jint tcp, jint udp) try {
   NativeCore *native = core_from_handle(handle);
   if (native == nullptr || native->core == nullptr) return;
-  if (tcp < 1 || tcp > 256 || udp < 1 || udp > 128) {
-    throw_illegal_argument(env, "Hysteria limits require TCP 1..256 and UDP 1..128");
+  if (tcp < 1 || tcp > 1024 || udp < 1 || udp > 128) {
+    throw_illegal_argument(env, "Hysteria limits require TCP 1..1024 and UDP 1..128");
     return;
   }
   XrayError *error = nullptr;

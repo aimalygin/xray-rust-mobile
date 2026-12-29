@@ -8,6 +8,7 @@ import org.xrayrust.mobile.XrayProfileFormat
 import org.xrayrust.mobile.XrayProfileImporter
 import org.xrayrust.mobile.supportsProfileImport
 import org.xrayrust.mobile.XrayHysteriaStreamLimits
+import org.xrayrust.mobile.XrayNetworkChangeResult
 import org.xrayrust.mobile.XrayTunAdmissionOptions
 import org.xrayrust.mobile.XrayTunFlowAdmission
 import org.xrayrust.mobile.XrayOutboundProbeResult
@@ -35,6 +36,8 @@ class SdkCompileSmoke(private val core: XrayCore) {
     )
 
     fun rebindCarriers(): Pair<Long, Long> = core.rebindHysteria() to core.rebindWireGuard()
+
+    fun reportNetworkChange(): XrayNetworkChangeResult = core.networkChanged()
 
     fun probe(url: String): XrayOutboundProbeResult = core.probeOutboundUrl(url)
 
