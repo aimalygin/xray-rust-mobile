@@ -7,6 +7,8 @@ import org.junit.Test
 import org.xrayrust.mobile.XrayCore
 import org.xrayrust.mobile.XrayCoreException
 import org.xrayrust.mobile.XrayFfiCapability
+import org.xrayrust.mobile.XrayHysteriaStreamLimits
+import org.xrayrust.mobile.XrayNetworkChangeResult
 import org.xrayrust.mobile.XrayProfileFormat
 import org.xrayrust.mobile.XrayProfileImporter
 import org.xrayrust.mobile.XrayVpnService
@@ -53,7 +55,7 @@ class SdkTransportOptionsNativeTest {
         assumeTrue(java.lang.Boolean.getBoolean("xray.test.nativeImport"))
         val version = XrayCore.ffiInfo().version
         assertEquals(1, version.major)
-        assertTrue(version.minor >= 19)
+        assertTrue(version.minor >= 20)
         val config = """{"inbounds":[{"protocol":"tun"}],"outbounds":[{"protocol":"freedom"}]}"""
         XrayCore.create(config).use { core ->
             core.start()
@@ -65,6 +67,19 @@ class SdkTransportOptionsNativeTest {
             assertEquals(0L, stats.tunFdReadCalls)
             assertEquals(0L, stats.tunFdReadWouldBlock)
             assertEquals(0L, stats.tunFdWriteCalls)
+        }
+    }
+
+    @Test fun networkChangeAndHysteriaLimitThroughPublicPackageApi() {
+        assumeTrue(java.lang.Boolean.getBoolean("xray.test.nativeImport"))
+        assertTrue(XrayCore.ffiInfo().supports(XrayFfiCapability.NetworkChange))
+        val config = """{"inbounds":[{"protocol":"tun"}],"outbounds":[{"protocol":"freedom"}]}"""
+        val limits = XrayHysteriaStreamLimits(maxTcpStreams = 1024, maxUdpSessions = 128)
+        XrayCore.create(config, hysteriaStreamLimits = limits).use { core ->
+            // Safe before start, and nothing here can move to another network.
+            assertEquals(XrayNetworkChangeResult(0, 0), core.networkChanged())
+            core.start()
+            assertEquals(XrayNetworkChangeResult(0, 0), core.networkChanged())
         }
     }
 

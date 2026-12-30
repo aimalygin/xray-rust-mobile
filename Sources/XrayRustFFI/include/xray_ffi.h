@@ -262,6 +262,8 @@ typedef enum XrayFfiCapability {
  * macros instead. */
 /* ABI 1.18: xray_core_set_runtime_worker_threads. */
 #define XRAY_FFI_CAPABILITY_RUNTIME_WORKER_THREADS 0x80000000ULL
+/* ABI 1.20: xray_core_network_changed. */
+#define XRAY_FFI_CAPABILITY_NETWORK_CHANGE 0x100000000ULL
 
 /* ABI 1.9. Outcome written by xray_core_probe_outbound_url through an int32_t.
  * Failure kinds mirror the outbound health snapshot's lastFailureKind. */
@@ -302,9 +304,10 @@ XrayStatus xray_profile_import_json(
 
 XrayCoreHandle *xray_core_new(XrayError **error);
 /* ABI 1.10. Host resource policy, independent of Xray JSON and TUN profiles.
- * Set before config load. Per Hysteria outbound: TCP 1..256, UDP 1..128;
- * defaults 64/128. A UDP session past its limit closes the least recently
- * active one. All inbounds share these limits. Invalid calls change nothing.
+ * Set before config load. Per Hysteria outbound: TCP 1..1024 from ABI 1.20
+ * and 1..256 before it, UDP 1..128; defaults 64/128. A UDP session past its
+ * limit closes the least recently active one. All inbounds share these limits.
+ * Invalid calls change nothing.
  * Lifecycle call: do not race any other handle call. */
 XrayStatus xray_core_set_hysteria_stream_limits(
     XrayCoreHandle *handle, uint32_t max_tcp_streams,
@@ -426,6 +429,31 @@ XrayStatus xray_core_rebind_wireguard(
 XrayStatus xray_core_rebind_hysteria(
     XrayCoreHandle *handle,
     uint64_t *accepted,
+    XrayError **error);
+/* ABI 1.20, NETWORK_CHANGE. The OS network changed, Wi-Fi to cellular or back:
+ * the one call a host makes for the event. Nothing the core keeps of the old
+ * network serves a new flow.
+ * - Connections kept between flows are retired: Mux.Cool and XUDP, gRPC, XHTTP
+ *   over HTTP/1.1 and HTTP/2, an HTTP outbound's shared HTTP/2 connection,
+ *   MASQUE tunnels over HTTP/2, an XDRIVE storage's HTTP/1.1 and HTTP/2
+ *   connections, DNS over TCP and TLS. One carrying no flow is closed, as are
+ *   the VLESS testpre connections opened ahead; one carrying flows keeps them
+ *   until they end or fail and then closes. No flow is closed by the call.
+ * - Cached DNS answers are dropped, failures and serveStale answers included,
+ *   and the kept DNS-over-HTTPS and DNS-over-QUIC connections with them.
+ *   FakeDNS mappings stay.
+ * - What can move is moved, as by xray_core_rebind_wireguard and
+ *   xray_core_rebind_hysteria: wireguard_accepted and quic_accepted, both
+ *   required, receive the counts those calls return. Calling them as well is
+ *   not needed.
+ * Nonblocking and safe to repeat for every path update. XRAY_STATUS_OK with
+ * zero counts when no config is loaded, when nothing is live, and after stop.
+ * The call does not wait for the new network or start a connection.
+ * Concurrent with data-path calls, but not lifecycle/free. */
+XrayStatus xray_core_network_changed(
+    XrayCoreHandle *handle,
+    uint64_t *wireguard_accepted,
+    uint64_t *quic_accepted,
     XrayError **error);
 /* ABI 1.9, OUTBOUND_PROBE. Nonblocking, shared teardown preparation. Cancels
  * current AND future probes on a running core. ABI 1.12 also cancels preflight

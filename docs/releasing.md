@@ -1,5 +1,11 @@
 # Release process
 
+The 0.13.0 candidate uses core [`dba184ba`](https://github.com/aimalygin/xray-rust/commit/dba184baeceabfc6eb9864177e7da8d9d2254423)
+(tree `b8030b03fabdffbaf2e9a8723833665baee6daca`) and C ABI 1.20. The commit pin
+supports CI and the device campaign. Before preparing binaries, verify the exact
+core release, including the `v013` evidence run and the annotated tag, and
+switch the pin to that tag.
+
 The 0.12.0 SDK pins [core `v0.12.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0),
 annotated tag `1c5b5f93110bdbaa9fba2994635689ad3b6ef3cd` on commit
 `166e1537fc4fe1bd0e7a54f09a10cb5963c751bc` and tree `c348a499edbc6058271967f00408971d0c04ebda`.
@@ -376,8 +382,9 @@ The tag workflow:
 
 - verifies the annotated tag, mobile version, exact core tag/commit/tree/file
   hashes, adapter snapshots, and the Apple producer job/source commit/tree;
-- requires the successful, non-expired versioned `v0.6 release evidence` or
-  `v0.7 release evidence` run and retained artifact for that exact locked core
+- requires the successful, non-expired core evidence run that
+  `scripts/release-evidence-profile.sh` selects for the SDK version (`v013` for
+  0.13) and its retained artifact for that exact locked core
   commit and tree. For stable `0.6.0`, the core workflow validates the original
   RC archive plus the stable promotion source delta; it preserves the measured
   RC identity and does not claim a new physical-device run. Long device soak

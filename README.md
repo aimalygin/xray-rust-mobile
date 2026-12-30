@@ -9,6 +9,12 @@ wraps this SDK so shared Android and iOS code can import proxy links, control
 the VPN tunnel and observe its state. Build the KMP library from tag `v0.12.0`
 using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.12.0#use-it-in-your-project).
 
+Development version **0.13.0** uses core [`dba184ba`](https://github.com/aimalygin/xray-rust/commit/dba184baeceabfc6eb9864177e7da8d9d2254423)
+(C ABI 1.20, Xray-core v26.12.22). It adds `XrayCore.networkChanged()`, one call
+that reports a change of the OS network, and lets a host set the Hysteria2 TCP
+stream limit up to 1024 instead of 256; the default stays 64. Binary releases
+still use the versions below.
+
 SDK **0.12.0** pins [core `v0.12.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0)
 at `166e1537` (C ABI 1.19). It adds five TUN activity counters, recognizes
 `h2c` and `h2c+local` DNS server URLs at bootstrap and adapts XHTTP over
@@ -69,6 +75,7 @@ SDK 0.8.1 and earlier do not provide this capability.
 
 | Mobile SDK | xray-rust | Core commit | C ABI |
 | --- | --- | --- | --- |
+| `0.13.0` (candidate) | `dba184ba` | `dba184baeceabfc6eb9864177e7da8d9d2254423` | `1.20` |
 | `0.12.0` | `v0.12.0` | `166e1537fc4fe1bd0e7a54f09a10cb5963c751bc` | `1.19` |
 | `0.11.0` | `v0.11.0` | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
 | `0.10.1` | `v0.10.1` | `3cef7c42c2fd296afd27ab0b6435c632842e1a26` | `1.17` |
@@ -119,7 +126,10 @@ Android apps can opt into `XrayNetworkChangeCoordinator` on their serial VPN
 control executor. Supply `ACCESS_NETWORK_STATE` and a policy that selects a
 usable non-VPN network, applies actual carrier/socket-binding settings, then
 returns that network (or null while offline). The helper waits for callback
-metadata, coalesces events, and requests Hysteria2/WireGuard rebind independently.
+metadata, coalesces events, and reports the change to the core. From 0.13.0 that
+is one call, `XrayCore.networkChanged()` (ABI 1.20). It requests Hysteria2 and
+WireGuard rebind, retires the pooled connections of the old network and drops
+cached DNS answers, so the next flow dials on the selected network.
 Initial observation and loss without a replacement do not request migration.
 Call `close()` before core shutdown and borrowed-fd close; queued events from an
 old session cannot reach the next core.
@@ -128,9 +138,11 @@ Results count accepted/coalesced requests, not recovered traffic; idle outbounds
 return zero without opening connections. Protection and existing ABI guards
 remain in effect. For ordinary default routing retain `setUnderlyingNetworks(null)`;
 an explicit list must describe actual `Network.bindSocket` use and does not
-move sockets. DNS/NAT64 refresh and other protocols need host restart policy.
+move sockets. A rebound carrier keeps its endpoint address, and a flow already
+running over a stream connection of the old network ends on its own. Where that
+is not enough, restart the core.
 See the [compiled fd-session example](android/xraymobile/src/test/java/org/xrayrust/mobile/examples/NetworkChangeFdSession.kt)
-and [full lifecycle contract](https://github.com/aimalygin/xray-rust/blob/ea6ebbf0634ae871d2a2221f3cde162885881c90/platform/android/README.md#network-changes-and-hysteria-limits).
+and [full lifecycle contract](https://github.com/aimalygin/xray-rust/blob/dba184baeceabfc6eb9864177e7da8d9d2254423/platform/android/README.md#network-changes-and-hysteria-limits).
 This helper changes no C ABI, defaults, fd ownership or coroutine dependencies.
 Physical Wi-Fi↔cellular validation with active TCP/UDP remains open in
 [core #89](https://github.com/aimalygin/xray-rust/issues/89); localhost JNI continuity
@@ -153,8 +165,8 @@ Both adapters expose Hysteria2/WireGuard rebind, outbound URL probes,
 `XrayHysteriaStreamLimits` and `XrayTunAdmissionOptions` through `XrayCore`.
 Supply limits and admission when creating the core, before loading its config.
 The default Hysteria2 limits are 64 TCP streams and 128 UDP sessions per QUIC
-session (UDP was 32 before 0.11.0); explicit limits accept 1–256 and 1–128
-respectively. A new TCP stream past its limit fails; a new UDP session past it
+session (UDP was 32 before 0.11.0); explicit limits accept 1–1024 (1–256 before
+0.13.0) and 1–128 respectively. A new TCP stream past its limit fails; a new UDP session past it
 closes the least recently active one. Rebind returns the
 number of accepted/coalesced requests, not a network-change completion signal.
 The Android host owns its network-change observer.
@@ -414,8 +426,10 @@ val core = XrayCore.create(
 ~~~
 
 Omit `fileLoggingDirectory` during normal operation. The core never enables
-file logging by itself, and the host remains responsible for bounding and
-exporting the generated `xray-access.log` and `xray-error.log` files.
+file logging by itself, and the host remains responsible for exporting the
+generated `xray-access.log` and `xray-error.log` files. From 0.13.0 the core
+bounds them itself: a file that passes 32 MiB is cut in place to its newest
+16 MiB. With 0.12.0 and earlier the host must bound them.
 
 Every GitHub release also contains the standalone AAR for consumers that need
 to inspect or integrate the release artifact directly.

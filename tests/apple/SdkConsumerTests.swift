@@ -56,20 +56,23 @@ final class SdkConsumerTests: XCTestCase {
     func testHostOptionsAndIdleRebindThroughPackagedFFI() throws {
         let info = XrayCore.ffiInfo
         XCTAssertEqual(info.version.major, 1)
-        XCTAssertGreaterThanOrEqual(info.version.minor, 19)
+        XCTAssertGreaterThanOrEqual(info.version.minor, 20)
         XCTAssertTrue(info.supports(.hysteriaStreamLimits))
+        XCTAssertTrue(info.supports(.networkChange))
         XCTAssertTrue(info.supports(.tunAdmission))
         XCTAssertTrue(info.supports(.outboundProbe))
         let core = try XrayCore(configJSON:
             """
             {"inbounds":[{"protocol":"tun"}],"outbounds":[{"protocol":"freedom"}]}
             """,
-            hysteriaStreamLimits: XrayHysteriaStreamLimits(maxTcpStreams: 128, maxUdpSessions: 64),
+            hysteriaStreamLimits: XrayHysteriaStreamLimits(maxTcpStreams: 1024, maxUdpSessions: 64),
             tunAdmission: XrayTunAdmissionOptions { _ in false })
         try core.start()
         defer { try? core.stop() }
         XCTAssertEqual(try core.rebindHysteria(), 0)
         XCTAssertEqual(try core.rebindWireGuard(), 0)
+        XCTAssertEqual(try core.networkChanged(),
+                       XrayNetworkChangeResult(wireGuardAccepted: 0, quicAccepted: 0))
         // This in-memory TUN never starts the file descriptor pump.
         let stats = try core.stats()
         XCTAssertGreaterThanOrEqual(try core.stats().tunLoopTurns, stats.tunLoopTurns)
