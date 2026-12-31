@@ -16,6 +16,23 @@ both Android backends skipped the cellular transitions, and Wi-Fi was switched
 off and on under the VPN instead. The phones ran test applications built around
 the candidate core, not this package.
 
+[Release run 52908531383](https://github.com/aimalygin/xray-rust-mobile/actions/runs/52908531383)
+published the [SDK](https://github.com/aimalygin/xray-rust-mobile/releases/tag/v0.13.0),
+GitHub Packages and Maven Central on 2026-12-31. The annotated tag points to
+`b86bb5aa2a6ad5f85ab26541b598c025a5bcbf75`. Clean consumers passed.
+
+- SwiftPM resolved exactly 0.13.0 at that commit. A release build on macOS
+  loaded the XCFramework, reported C ABI 1.20, created a core with a Hysteria
+  limit of 1024 TCP streams and called `networkChanged()`. The archive matched
+  the SwiftPM checksum
+  `c32d7e5008c64b15c410261ba75244a9d676e3ef467a4937d0e9c5879693b882`.
+- Gradle resolved `io.github.aimalygin:xray-rust-mobile:0.13.0` from Central
+  with a fresh cache and strict dependency verification. The minified APK
+  passed manifest, JNI mapping and native library checks on all four ABIs.
+  The AAR matched the GitHub asset with SHA-256
+  `dad60d16ea4575093f48f582254dfddb49e471138e80df9fab66f5964ba0f7a4`.
+  The POM, Gradle metadata, sources and Javadoc matched the release bundle.
+
 The 0.12.0 SDK pins [core `v0.12.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0),
 annotated tag `1c5b5f93110bdbaa9fba2994635689ad3b6ef3cd` on commit
 `166e1537fc4fe1bd0e7a54f09a10cb5963c751bc` and tree `c348a499edbc6058271967f00408971d0c04ebda`.
