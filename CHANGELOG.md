@@ -32,7 +32,11 @@
   of XDRIVE work with Xray-core servers up to v26.11.9, not with v26.12.22. See
   the [core changelog](https://github.com/aimalygin/xray-rust/blob/v0.13.0/CHANGELOG.md#0130---2026-12-29)
   for every change.
-- Select the core `v013` evidence workflow for 0.13 releases.
+- Select the core `v013` evidence workflow for 0.13 releases. The
+  [published SDK](https://github.com/aimalygin/xray-rust-mobile/releases/tag/v0.13.0)
+  uses the [verified Apple archive](https://github.com/aimalygin/xray-rust-mobile/actions/runs/52895866235).
+  Android consumers can install
+  [0.13.0 from Maven Central](https://central.sonatype.com/artifact/io.github.aimalygin/xray-rust-mobile/0.13.0).
 
 ## 0.12.0 - 2026-12-16
 

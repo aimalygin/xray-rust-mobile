@@ -6,8 +6,8 @@ Project website: [xray-rust.aimalygin.chatgpt.site](https://xray-rust.aimalygin.
 
 For Kotlin Multiplatform apps, [`xray-rust-kmp`](https://github.com/aimalygin/xray-rust-kmp)
 wraps this SDK so shared Android and iOS code can import proxy links, control
-the VPN tunnel and observe its state. Build the KMP library from tag `v0.12.0`
-using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.12.0#use-it-in-your-project).
+the VPN tunnel and observe its state. Build the KMP library from tag `v0.13.0`
+using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.13.0#use-it-in-your-project).
 
 SDK **0.13.0** pins [core `v0.13.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.13.0)
 at `dba184ba` (C ABI 1.20, Xray-core v26.12.22). It adds
