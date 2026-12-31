@@ -1,10 +1,20 @@
 # Release process
 
-The 0.13.0 candidate uses core [`dba184ba`](https://github.com/aimalygin/xray-rust/commit/dba184baeceabfc6eb9864177e7da8d9d2254423)
-(tree `b8030b03fabdffbaf2e9a8723833665baee6daca`) and C ABI 1.20. The commit pin
-supports CI and the device campaign. Before preparing binaries, verify the exact
-core release, including the `v013` evidence run and the annotated tag, and
-switch the pin to that tag.
+The 0.13.0 SDK pins [core `v0.13.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.13.0),
+annotated tag `c92b18fc1f8d054dda2aef2665ca11e8ab0254bc` on commit
+`dba184baeceabfc6eb9864177e7da8d9d2254423` and tree `b8030b03fabdffbaf2e9a8723833665baee6daca`.
+It has the same header, module map and native adapter sources as
+the measured SDK commit `298ee0482d4fb55b4055529ccedfc159798b6b37`.
+The C ABI is 1.20. [Full CI](https://github.com/aimalygin/xray-rust/actions/runs/52632167947),
+[evidence validation](https://github.com/aimalygin/xray-rust/actions/runs/52876272402)
+and [tag CI](https://github.com/aimalygin/xray-rust/actions/runs/52884473849) passed.
+The evidence ZIP has SHA-256 `0edec53f6ae4bbce6010583f159984e4f9b4a07825599f1e7387da1d5c1d3ce1`.
+
+The [device report](https://github.com/aimalygin/xray-rust/blob/335f5bea29d97a8a0ba80138b7c54a74cf0cdb40/docs/device-results/2026-12-30-v0130-candidate/README.md)
+includes all attempts and limitations. The Samsung has no cellular service, so
+both Android backends skipped the cellular transitions, and Wi-Fi was switched
+off and on under the VPN instead. The phones ran test applications built around
+the candidate core, not this package.
 
 The 0.12.0 SDK pins [core `v0.12.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0),
 annotated tag `1c5b5f93110bdbaa9fba2994635689ad3b6ef3cd` on commit

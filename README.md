@@ -9,25 +9,19 @@ wraps this SDK so shared Android and iOS code can import proxy links, control
 the VPN tunnel and observe its state. Build the KMP library from tag `v0.12.0`
 using the [Gradle and iOS setup guide](https://github.com/aimalygin/xray-rust-kmp/tree/v0.12.0#use-it-in-your-project).
 
-Development version **0.13.0** uses core [`dba184ba`](https://github.com/aimalygin/xray-rust/commit/dba184baeceabfc6eb9864177e7da8d9d2254423)
-(C ABI 1.20, Xray-core v26.12.22). It adds `XrayCore.networkChanged()`, one call
-that reports a change of the OS network, and lets a host set the Hysteria2 TCP
-stream limit up to 1024 instead of 256; the default stays 64. Binary releases
-still use the versions below.
+SDK **0.13.0** pins [core `v0.13.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.13.0)
+at `dba184ba` (C ABI 1.20, Xray-core v26.12.22). It adds
+`XrayCore.networkChanged()`, one call that reports a change of the OS network,
+and lets a host set the Hysteria2 TCP stream limit up to 1024 instead of 256.
+The default stays 64. Downloads over XHTTP that an application stops reading no
+longer hold up the others.
 
-SDK **0.12.0** pins [core `v0.12.0`](https://github.com/aimalygin/xray-rust/releases/tag/v0.12.0)
-at `166e1537` (C ABI 1.19). It adds five TUN activity counters, recognizes
-`h2c` and `h2c+local` DNS server URLs at bootstrap and adapts XHTTP over
-HTTP/2 to the rate at which each application reads. Leave
-`h2StreamReceiveWindow` unset to use the adaptive policy. Recompile
-Kotlin consumers of `XrayTunStats`.
-
-WireGuard now uses wireguard-go's timestamp base. When reusing a key
-immediately after an older client, allow up to about 33 seconds for the
-first handshake. Stopping a live tunnel sends TCP resets. Some flows
-carrying traffic in both directions can still take about five seconds to
-close. See the [changelog](CHANGELOG.md#0120---2026-12-16), the
-[device report](https://github.com/aimalygin/xray-rust/blob/af86f749acfa00291a1169d82b4db9a4a21924e0/docs/device-results/2026-12-17-v0120-candidate/README.md)
+Some configurations that 0.12.0 loaded now fail or behave differently:
+bandwidths such as `100 mbps` are decimal, and `mux` on Trojan and Shadowsocks
+is ignored with a warning. Classic Shadowsocks AEAD can still break a
+connection in the middle of a download, as in 0.12.0. See the
+[changelog](CHANGELOG.md#0130---2026-12-29), the
+[device report](https://github.com/aimalygin/xray-rust/blob/335f5bea29d97a8a0ba80138b7c54a74cf0cdb40/docs/device-results/2026-12-30-v0130-candidate/README.md)
 and the [SDK release page](https://github.com/aimalygin/xray-rust-mobile/releases)
 for scope, limitations and published artifacts.
 
@@ -75,7 +69,7 @@ SDK 0.8.1 and earlier do not provide this capability.
 
 | Mobile SDK | xray-rust | Core commit | C ABI |
 | --- | --- | --- | --- |
-| `0.13.0` (candidate) | `dba184ba` | `dba184baeceabfc6eb9864177e7da8d9d2254423` | `1.20` |
+| `0.13.0` | `v0.13.0` | `dba184baeceabfc6eb9864177e7da8d9d2254423` | `1.20` |
 | `0.12.0` | `v0.12.0` | `166e1537fc4fe1bd0e7a54f09a10cb5963c751bc` | `1.19` |
 | `0.11.0` | `v0.11.0` | `fbe58be6056c8ab8417e651dd7fef9e4ffdfbbbb` | `1.18` |
 | `0.10.1` | `v0.10.1` | `3cef7c42c2fd296afd27ab0b6435c632842e1a26` | `1.17` |
@@ -142,7 +136,7 @@ move sockets. A rebound carrier keeps its endpoint address, and a flow already
 running over a stream connection of the old network ends on its own. Where that
 is not enough, restart the core.
 See the [compiled fd-session example](android/xraymobile/src/test/java/org/xrayrust/mobile/examples/NetworkChangeFdSession.kt)
-and [full lifecycle contract](https://github.com/aimalygin/xray-rust/blob/dba184baeceabfc6eb9864177e7da8d9d2254423/platform/android/README.md#network-changes-and-hysteria-limits).
+and [full lifecycle contract](https://github.com/aimalygin/xray-rust/blob/v0.13.0/platform/android/README.md#network-changes-and-hysteria-limits).
 This helper changes no C ABI, defaults, fd ownership or coroutine dependencies.
 Physical Wi-Fi↔cellular validation with active TCP/UDP remains open in
 [core #89](https://github.com/aimalygin/xray-rust/issues/89); localhost JNI continuity
@@ -240,7 +234,7 @@ Add the package:
 dependencies: [
     .package(
         url: "https://github.com/aimalygin/xray-rust-mobile.git",
-        exact: "0.12.0"
+        exact: "0.13.0"
     ),
 ]
 ~~~
@@ -405,12 +399,12 @@ In the app module's `build.gradle.kts`:
 
 ~~~kotlin
 dependencies {
-    implementation("io.github.aimalygin:xray-rust-mobile:0.12.0")
+    implementation("io.github.aimalygin:xray-rust-mobile:0.13.0")
 }
 ~~~
 
 The published coordinate, POM, signatures, sources, and API documentation are
-listed on [Maven Central](https://central.sonatype.com/artifact/io.github.aimalygin/xray-rust-mobile/0.12.0).
+listed on [Maven Central](https://central.sonatype.com/artifact/io.github.aimalygin/xray-rust-mobile/0.13.0).
 
 Hosts that expose an explicit debug-logging preference can enable the core's
 sanitized access and error logs by creating a private directory before loading
