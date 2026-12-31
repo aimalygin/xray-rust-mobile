@@ -22,7 +22,7 @@ GitHub Packages and Maven Central on 2026-12-31. The annotated tag points to
 `b86bb5aa2a6ad5f85ab26541b598c025a5bcbf75`. Clean consumers passed.
 
 - SwiftPM resolved exactly 0.13.0 at that commit. A release build on macOS
-  loaded the XCFramework, reported C ABI 1.20, started a core with a Hysteria
+  loaded the XCFramework, reported C ABI 1.20, created a core with a Hysteria
   limit of 1024 TCP streams and called `networkChanged()`. The archive matched
   the SwiftPM checksum
   `c32d7e5008c64b15c410261ba75244a9d676e3ef467a4937d0e9c5879693b882`.
